@@ -55,15 +55,16 @@ def set_center_frequency(Fc: float):
 
     _Fc = None
     _get_sdr()
-    _Fc = Fc
     _set_center_frequency(Fc)
+    # XXX: swap this around and test it
+    _Fc = Fc
 
 def _set_center_frequency(Fc: float):
     global _sdr_is_direct_sampling
     global _sdr
 
     if Fc < 14e6:
-        # RTL-SDR v3 needs a special trick to sample < 14MHz
+        # RTL-SDR v3 needs a special trick to downmix < 14MHz
         if not _sdr_is_direct_sampling:
             _sdr_is_direct_sampling = True
             _sdr.set_direct_sampling('q')
@@ -155,6 +156,10 @@ def plot_spectrogram(ar: np.ndarray[tuple[int], np.dtype[np.complex128]],
             Fc = _Fc
         else:
             Fc = 0
+    
+    # Some of the below operations are in-place modifies; give them a new
+    # buffer to work with.
+    ar = ar.copy()
     
     # If the input array is not a multiple of the FFT size, we need to trim
     # the last samples.
@@ -256,8 +261,14 @@ Make sure that:
   * any other processes using the RTL-SDR have been terminated
       (if you have multiple Jupyter tabs, go to Kernel -> Shut Down All
        Kernels... to clear any old users out)
+  * Linux users: the RTL-SDR kernel module has been unloaded
+      (try running:
+        $ sudo modprobe -r dvb_usb_rtl28xxu
+      )
   * Linux users: you have udev rules set up appropriately 
-      (https://github.com/osmocom/rtl-sdr/blob/master/rtl-sdr.rules)
+      (try installing your system's librtlsdr0 package, or try running:
+        $ sudo wget -O /etc/udev/rules.d/99-rtlsdr.rules https://raw.githubusercontent.com/osmocom/rtl-sdr/refs/heads/master/rtl-sdr.rules
+      )
 
 If you need help, please flag down course staff.  We're here to help!
 
@@ -266,3 +277,35 @@ Here's the exception it threw:
 """, file=sys.stderr)
         _sdr = None
         raise
+
+_IPython_display = None
+try:
+    import IPython.core.interactiveshell.InteractiveShell as _InteractiveShell
+    if _InteractiveShell.initialized():
+        # This doesn't catch terminal IPythons, but if you do that, I hope
+        # you know what you're getting into.
+        import IPython.display
+        _IPython_display = IPython.display
+except:
+    pass
+
+try:
+    import sounddevice as _sd
+except:
+    pass
+
+def play_audio(samples: np.ndarray[tuple[int], np.dtype[np.double]],
+               srate: int):
+    if _IPython_display:
+        _IPython_display.display(_IPython_display.Audio(samples, rate=srate, normalize=False))
+    elif _sd:
+        _sd.play(samples, srate)
+    else:
+        print("""
+Neither Jupyter nor sounddevice were available, so I could not play audio. 
+Sorry about that.
+
+If you need help, please flag down course staff.  We're here to help!
+""", file=sys.stderr)
+
+__all__ = ["set_center_frequency", "get_samples", "plot_spectrogram", "play_audio"]

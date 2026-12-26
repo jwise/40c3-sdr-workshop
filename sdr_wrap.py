@@ -280,7 +280,7 @@ Here's the exception it threw:
 
 _IPython_display = None
 try:
-    import IPython.core.interactiveshell.InteractiveShell as _InteractiveShell
+    from IPython.core.interactiveshell import InteractiveShell as _InteractiveShell
     if _InteractiveShell.initialized():
         # This doesn't catch terminal IPythons, but if you do that, I hope
         # you know what you're getting into.

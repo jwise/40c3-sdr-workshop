@@ -4,6 +4,11 @@
 
 To get started with this workshop:
 
+* Check out this repository: 
+  ```
+  $ git clone https://codeberg.org/jwise/40c3-sdr-workshop
+  $ cd 40c3-sdr-workshop
+  ```
 * Create a virtualenv in this directory, and activate it.  Try something like: 
   ```
   $ python3 -m venv rtlsdr_venv

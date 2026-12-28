@@ -12,7 +12,6 @@ import sys
 try:
     import numpy as np
     import matplotlib.pyplot as plt
-    import sounddevice as sd
     import scipy
 except Exception as e:
     print("""
@@ -25,6 +24,17 @@ If you need help, please flag down course staff.  We're here to help!
 Here's the exception when I tried to import things:
 
 """, file=sys.stderr)
+    raise
+
+try:
+    import sounddevice as sd
+except Exception as e:
+    print("""
+    
+You appear not to have the Python sounddevice module.  Hopefully we can
+still use Jupyter audio...
+
+""")
 
 """
 The underlying rtlsdr.RtlSdr object.  We cache it between calls and reset

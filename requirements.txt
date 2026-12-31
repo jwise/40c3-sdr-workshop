@@ -5,3 +5,4 @@ jupyter==1.1.1
 matplotlib==3.11.2
 numpy>=2.5.0
 ipympl==0.10.0
+audiocomplib==0.2.0

@@ -1,5 +1,9 @@
 # Base code for Demystifying SDR workshop
 
+This base code goes with my [Demystifying SDR by writing one
+yourself!](https://joshuawise.com/resources/40c3-sdr/) workshop, presented
+at 40C3.  The slides there are likely to be helpful.
+
 ## Getting started
 
 To get started with this workshop:
@@ -38,6 +42,19 @@ adapter to the RTL-SDR (use your fingers to gently, but firmly, tighten the
 For this workshop, you will use the dipole adapter in a strange
 configuration: you will screw in only ONE of the longer two telescoping
 antennas, and you will extend it fully.
+
+### Working without RTL-SDR hardware
+
+If you do not have RTL-SDR hardware, you can, instead of capturing AM
+signals, play with a synthetic AM signal:
+```
+import siggen
+samples = siggen.example_am_signal()
+sdr._Fc = 144.5e6
+```
+
+A synthetic (or captured) FM signal is not yet available -- sorry.
+
 
 ## Useful references
 
